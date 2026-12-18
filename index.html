@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>いろものがたり</title>
+<!-- iPhone「ホーム画面に追加」用 -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="いろものがたり">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== Tab: Album ===== -->
+  <div class="screen" id="screen-gallery">
+    <header class="top-bar">
+      <div class="logo">いろものがたり <span>いろのアルバム</span></div>
+    </header>
+    <div class="screen-body">
+      <div class="album-wrap" id="albumWrap">
+        <div class="empty-msg" id="emptySessionMsg">写真を撮って保存すると、日付ごとにここへ綴じられます。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Tab: Home ===== -->
+  <div class="screen active" id="screen-home">
+    <header class="top-bar">
+      <div class="logo">いろものがたり <span>色に、物語を。</span></div>
+    </header>
+    <div class="screen-body">
+
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">📷</div>
+        <div class="upload-label">写真から、色をひろう</div>
+        <div class="upload-sub">クリックまたはドラッグ&ドロップ</div>
+        <div class="upload-actions">
+          <button class="action-btn" id="pickBtn" type="button">写真を選ぶ</button>
+          <button class="action-btn" id="cameraBtn" type="button">カメラで撮る</button>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+        <input type="file" id="cameraInput" accept="image/*" capture="environment">
+      </div>
+
+      <canvas id="canvas"></canvas>
+
+      <div class="camera-modal" id="cameraModal">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <div class="camera-controls">
+          <button class="camera-sub-btn" id="flipCameraBtn" type="button">切り替え</button>
+          <button class="shutter-btn" id="shutterBtn" type="button"></button>
+          <button class="camera-sub-btn" id="closeCameraBtn" type="button">やめる</button>
+        </div>
+      </div>
+
+      <div class="result-area" id="resultArea">
+        <div class="section-title" style="margin-top:0;">いろのものがたり <small>COLOR PALETTE</small></div>
+        <div class="fit-toggle" id="fitToggle">
+          <button class="fit-btn active" data-fit="full" type="button">全体</button>
+          <button class="fit-btn" data-fit="sq" type="button">正方形</button>
+          <button class="fit-btn" data-fit="43" type="button">4:3</button>
+          <button class="fit-btn" data-fit="169" type="button">16:9</button>
+        </div>
+        <div class="palette-card">
+          <img id="preview" alt="">
+          <div class="film-strip" id="filmStrip"></div>
+        </div>
+
+        <div class="result-actions">
+          <button class="save-session-btn" id="saveSessionBtn" type="button">色棚に保存</button>
+          <button class="dl-btn" id="dlBtn" type="button">画像を保存</button>
+          <button class="reset-btn" id="resetBtn" type="button">別の写真を試す</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== Tab: Palette ===== -->
+  <div class="screen" id="screen-palette">
+    <header class="top-bar">
+      <div class="logo">いろものがたり <span>いろのうみ</span></div>
+    </header>
+    <div class="screen-body">
+      <div class="umi-head">
+        <div class="sec-label">あつめた色</div>
+        <div class="sort-toggle">
+          <button class="sort-btn active" data-sort="saved" type="button">保存順</button>
+          <button class="sort-btn" data-sort="hue" type="button">色順</button>
+        </div>
+      </div>
+      <div class="umi-actions">
+        <button class="make-swatch-btn" id="makeSwatchBtn" type="button">色見本を作る</button>
+        <button class="export-btn" id="exportBtn" type="button">他のアプリへ書き出す</button>
+      </div>
+      <div class="umi-list" id="umiList">
+        <div class="empty-msg" id="emptyFavMsg">ホームで色をひろって、＋で保存すると、ここに集まります。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Bottom Nav ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn" data-screen="gallery" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="1.2"/>
+        <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.2"/>
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.2"/>
+        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.2"/>
+      </svg>
+      <span>アルバム</span>
+    </button>
+    <button class="nav-btn active" data-screen="home" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 7h1a1 1 0 0 0 .9-.55l.5-1A1 1 0 0 1 9.8 5h4.4a1 1 0 0 1 .9.55l.5 1A1 1 0 0 0 16.5 7h1A2.5 2.5 0 0 1 20 9.5v8A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-8A2.5 2.5 0 0 1 6.5 7Z"/>
+        <circle cx="12" cy="13.5" r="3"/>
+      </svg>
+      <span>いろをひろう</span>
+    </button>
+    <button class="nav-btn" data-screen="palette" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2C6.48 2 2 6.48 2 12c0 5 3.9 9.1 8.8 9.5.3 0 .5-.1.7-.3.2-.2.3-.4.3-.7 0-.3-.1-.5-.3-.7-.2-.2-.3-.4-.3-.7 0-.6.5-1.1 1.1-1.1H14c3.3 0 6-2.7 6-6 0-5.5-4.5-9-8-9Z"/>
+        <circle cx="7" cy="12" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="9" cy="8" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="13" cy="7" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="17" cy="10" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>いろのうみ</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- ===== Rename Modal ===== -->
+<div class="edit-modal" id="editModal">
+  <div class="edit-panel">
+    <div class="edit-title">この色に、名前を</div>
+    <div class="edit-swatch" id="editSwatch"></div>
+    <input type="text" class="edit-input" id="editInput" maxlength="24" placeholder="色の名前を入力" autocomplete="off">
+    <div class="edit-actions">
+      <button class="edit-cancel" id="editCancel" type="button">やめる</button>
+      <button class="edit-save" id="editSave" type="button">きめる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Memory Modal (color ↔ photo) ===== -->
+<div class="memory-modal" id="memoryModal">
+  <div class="memory-panel">
+    <div class="memory-swatch" id="memorySwatch"></div>
+    <div class="memory-name" id="memoryName"></div>
+    <div class="memory-hex" id="memoryHex"></div>
+    <figure class="memory-figure" id="memoryFigure">
+      <img class="memory-photo" id="memoryPhoto" alt="この色に出会った風景">
+      <figcaption class="memory-caption">この色に出会った風景</figcaption>
+    </figure>
+    <div class="memory-date" id="memoryDate"></div>
+    <button class="memory-close" id="memoryClose" type="button">とじる</button>
+  </div>
+</div>
+
+<!-- ===== 色見本メーカー ===== -->
+<div class="maker" id="maker">
+  <div class="maker-bar no-print">
+    <div class="maker-title">色見本を作る</div>
+    <button class="maker-close" id="makerClose" type="button">×</button>
+  </div>
+  <div class="maker-modes no-print">
+    <button class="maker-mode active" data-mmode="sheet" type="button">色見本シート</button>
+    <button class="maker-mode" data-mmode="cards" type="button">思い出カード</button>
+  </div>
+  <div class="maker-controls no-print">
+    <div class="maker-hint" id="makerHint">レイアウトを選び、枠をタップして色を入れてください。</div>
+    <div class="layout-picker" id="layoutPicker"></div>
+  </div>
+  <div class="maker-scroll">
+    <div class="maker-sheet" id="makerSheet">
+      <div class="sheet-grid mode-sheet" id="sheetGrid"></div>
+    </div>
+  </div>
+  <div class="maker-actions no-print">
+    <button class="maker-clear" id="makerClear" type="button">全部消す</button>
+    <button class="maker-print" id="makerPrint" type="button">印刷 / PDF</button>
+    <button class="maker-save" id="makerSave" type="button">画像で保存</button>
+  </div>
+
+  <!-- 下からせり上がる色選択シート -->
+  <div class="colorsheet" id="colorSheet">
+    <div class="colorsheet-panel">
+      <div class="colorsheet-head">
+        <span class="colorsheet-title">この枠に入れる色をえらぶ</span>
+        <button class="colorsheet-close" id="colorSheetClose" type="button">×</button>
+      </div>
+      <div class="colorsheet-grid" id="colorSheetGrid"></div>
+      <button class="colorsheet-clear" id="colorSheetClear" type="button">この枠を空にする</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 書き出しシート（他アプリへ） ===== -->
+<div class="export-sheet" id="exportSheet">
+  <div class="export-panel">
+    <div class="export-head">
+      <span class="export-title">他のアプリへ</span>
+      <button class="export-close" id="exportClose" type="button">×</button>
+    </div>
+    <p class="export-sub">あつめた色を、コピーするかパレットとして書き出せます。</p>
+    <button class="exp-opt" data-exp="hex" type="button"><span>HEXコードをコピー</span><small>Figma・お絵描きアプリなどの色欄に貼れます</small></button>
+    <button class="exp-opt" data-exp="css" type="button"><span>CSS変数をコピー</span><small>コード用（--iro-1, --iro-2 …）</small></button>
+    <button class="exp-opt" data-exp="ase" type="button"><span>パレットを書き出す（.ase）</span><small>Figma(プラグイン)・Photoshop・Illustrator・Procreate</small></button>
+    <button class="exp-opt" data-exp="gpl" type="button"><span>パレットを書き出す（.gpl）</span><small>Krita・GIMP など</small></button>
+    <p class="export-note" id="exportNote"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="sketch.js"></script>
+</body>
+</html>
