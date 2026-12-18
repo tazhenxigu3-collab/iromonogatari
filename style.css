@@ -71,7 +71,7 @@ button { touch-action: manipulation; }
 .bottom-nav {
   display: flex;
   flex-shrink: 0;
-  height: 62px;
+  height: calc(62px + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid rgba(44,40,32,0.1);
   background: rgba(247,244,238,0.97);
